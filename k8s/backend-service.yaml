@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: support-backend
+  namespace: telegram-demo
+  labels:
+    app: support-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: support-backend
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

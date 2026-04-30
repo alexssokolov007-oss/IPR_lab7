@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: support-backend
+  namespace: telegram-demo
+  labels:
+    app: support-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: support-backend
+  template:
+    metadata:
+      labels:
+        app: support-backend
+    spec:
+      containers:
+        - name: backend
+          image: support-backend:latest
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://tempo.observability.svc.cluster.local:4318"
+            - name: OTEL_SERVICE_NAME
+              value: "support-backend"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
